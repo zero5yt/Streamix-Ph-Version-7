@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streamix Ph v7 - Watch Free</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <link rel="icon" href="icon.png" type="image/png">
+    <link rel="shortcut icon" href="icon.png" type="image/png">
+    
+    <style>
+        /* ... (CSS Styles - No Change) ... */
+        :root {
+            --bg-color: #0f0f0f;
+            --card-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --accent: #00E676; /* Streamix Green */
+            --red-accent: #E50914; /* Streamix Red */
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-main); padding-bottom: 90px; overflow-x: hidden; }
+
+        /* --- BACKGROUND --- */
+        .post-title, .post-header, .post-meta {
+            display: none !important;
+            height: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        
+        .bg-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; overflow: hidden; opacity: 0.2; display: flex; gap: 10px; justify-content: center; pointer-events: none; }
+        .bg-column { display: flex; flex-direction: column; gap: 10px; width: 33%; }
+        .col-up { animation: scrollUp 80s linear infinite; }
+        .col-down { animation: scrollDown 80s linear infinite; }
+        .bg-poster { width: 100%; border-radius: 8px; filter: grayscale(80%); }
+        @keyframes scrollUp { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+        @keyframes scrollDown { 0% { transform: translateY(-50%); } 100% { transform: translateY(0); } }
+        .bg-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, rgba(15,15,15,0.9) 0%, rgba(15,15,15,1) 100%); z-index: -1; }
+        #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+        /* --- HEADER --- */
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: rgba(15,15,15,0.95); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); border-bottom: 1px solid #222; }
+        .logo { font-size: 20px; font-weight: 800; color: white; display: flex; flex-direction: column; align-items: flex-start; gap: 0px; }
+        .logo span { font-size: 10px; color: var(--red-accent); font-weight: 600; letter-spacing: 1px; margin-top: -3px; }
+        .btn-download-top { background: var(--accent); color: black; padding: 8px 16px; border-radius: 20px; font-weight: 800; font-size: 12px; text-decoration: none; }
+
+        /* --- SEARCH --- */
+        .search-container { padding: 15px 20px; }
+        .search-box { background: #222; border-radius: 12px; display: flex; align-items: center; padding: 12px 15px; border: 1px solid #333; }
+        .search-box input { background: transparent; border: none; color: white; width: 100%; margin-left: 10px; font-size: 14px; }
+
+        /* --- HERO BANNER (CAROUSEL MODIFIED) --- */
+        .hero-carousel-container { /* NEW CONTAINER */
+            width: 100%; 
+            height: 260px; /* Same height as original .hero */
+            position: relative; 
+            margin-bottom: 20px; 
+            border-bottom: 4px solid var(--accent);
+            overflow: hidden; /* Key: Hides slides not in view */
+        }
+        
+        .hero-slides { /* NEW: Flex container for all slides */
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s ease-in-out; /* Smooth slide effect */
+        }
+
+        .hero-slide { /* NEW: Individual slide item */
+            min-width: 100%; /* Each slide takes up the full container width */
+            flex-shrink: 0; /* Important: prevents slides from shrinking */
+            background-size: cover; 
+            background-position: center top; 
+            position: relative; 
+        }
+        
+        /* Keep existing .hero-overlay, .hero-tag, .hero-title, .btn-play-hero */
+        .hero-overlay { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to top, var(--bg-color), transparent); display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; }
+        .hero-tag { background: var(--red-accent); color: white; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; width: fit-content; margin-bottom: 5px; }
+        .hero-title { font-size: 24px; font-weight: 900; margin-bottom: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.9); line-height: 1.1; }
+        
+        .btn-play-hero { 
+            background: var(--accent); color: black; border: none; padding: 12px 0; 
+            border-radius: 10px; font-weight: 900; cursor: pointer; 
+            width: 100%; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+
+        /* --- LISTS --- */
+        .section-title { padding: 0 20px; margin: 25px 0 10px 0; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--accent); padding-left: 15px; }
+        .see-all { color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; }
+        
+        .scroll-container { display: flex; overflow-x: auto; padding: 0 20px; gap: 12px; scrollbar-width: none; }
+        .movie-card { min-width: 120px; width: 120px; position: relative; cursor: pointer; }
+        .movie-card:active { transform: scale(0.95); }
+        .poster { width: 100%; height: 170px; border-radius: 8px; object-fit: cover; background: #222; }
+        .movie-title { font-size: 11px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ddd; font-weight: 500; }
+        
+        .vip-badge { position: absolute; top: 5px; left: 5px; background: var(--red-accent); color: #fff; font-size: 8px; padding: 2px 5px; border-radius: 3px; font-weight: bold; }
+        .hot-badge { position: absolute; top: 5px; left: 5px; background: #FFAB00; color: #000; font-size: 8px; padding: 2px 5px; border-radius: 3px; font-weight: bold; }
+        .hd-badge { position: absolute; top: 5px; left: 5px; background: var(--accent); color: #000; font-size: 8px; padding: 2px 5px; border-radius: 3px; font-weight: bold; }
+
+        /* --- NAV --- */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(18, 18, 18, 0.98); border-top: 1px solid #333; display: flex; justify-content: space-around; padding: 12px 0; z-index: 999; backdrop-filter: blur(10px); }
+        .nav-item { text-align: center; color: #666; font-size: 10px; cursor: pointer; width: 25%; transition: color 0.3s; }
+        .nav-item i { font-size: 20px; margin-bottom: 4px; display: block; }
+        .nav-item.active { color: var(--accent); }
+
+        /* --- FOOTER (NEW) --- */
+        .footer { text-align: center; color: #666; font-size: 10px; padding: 10px 0; margin-top: 20px; }
+
+        /* --- POPUP MODAL (NEW) --- */
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.85); z-index: 2000; 
+            display: none; justify-content: center; align-items: center; padding: 20px;
+            backdrop-filter: blur(3px);
+        }
+        
+        .modal-box { 
+            background: #1F1F1F; 
+            width: 100%; max-width: 320px; 
+            border-radius: 16px; 
+            padding: 25px; 
+            text-align: center; 
+            position: relative; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: popUp 0.3s ease; 
+        }
+        
+        @keyframes popUp { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .close-btn { 
+            position: absolute; top: 15px; right: 15px; 
+            font-size: 20px; color: #888; cursor: pointer; 
+            font-weight: bold;
+        }
+
+        .modal-header { font-size: 22px; font-weight: 900; margin-bottom: 8px; color: white; letter-spacing: 0.5px; }
+        .modal-sub { color: #aaa; font-size: 13px; margin-bottom: 25px; font-weight: 500; }
+
+        .features-grid { 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; 
+            margin-bottom: 25px; 
+        }
+        .feat-item { 
+            background: #2b2b2b; 
+            padding: 12px; 
+            border-radius: 8px; 
+            display: flex; align-items: center; gap: 10px; justify-content: start;
+        }
+        .feat-item i { color: var(--accent); font-size: 16px; }
+        .feat-item p { font-size: 12px; font-weight: 600; margin: 0; color: white; }
+
+        .btn-modal-cta { 
+            background: var(--accent); 
+            color: #000; 
+            width: 100%; padding: 14px; 
+            border: none; border-radius: 30px; 
+            font-weight: 900; font-size: 15px; 
+            cursor: pointer; 
+            text-transform: uppercase; 
+            box-shadow: 0 4px 15px rgba(0, 230, 118, 0.3);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- BACKGROUND -->
+    <div class="bg-container" id="bgContainer"></div>
+    <div class="bg-overlay"></div>
+    <canvas id="particles"></canvas>
+
+    <!-- HEADER -->
+    <div class="header" id="top">
+        <div class="logo">
+            <i class="fas fa-play-circle" style="color:var(--accent); font-size:24px;"></i> Streamix Ph
+            <span>Version 7.1.7</span> 
+        </div>
+        <!-- HEADER DOWNLOAD BUTTON: Diretsong downloadApp() na lang -->
+        <a href="#" onclick="openSmartLinkThen('download')" class="btn-download-top"><i class="fas fa-download"></i> Get App</a>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-container">
+        <div class="search-box">
+            <i class="fas fa-search" style="color: gray;"></i>
+            <input type="text" placeholder="Search movies, anime...">
+        </div>
+    </div>
+
+    <!-- HERO (SMALLER VERSION) - CAROUSEL MODIFIED -->
+    <!-- Ibinago ang .hero sa .hero-carousel-container at nagdagdag ng .hero-slides -->
+    <div class="hero-carousel-container">
+        <div class="hero-slides" id="heroBannerSlides">
+            <!-- Slides will be dynamically inserted here by JavaScript -->
+            <!-- Placeholder to prevent a blank space while loading -->
+            <div class="hero-slide" style="background-image: url('https://via.placeholder.com/600x260/1e1e1e/ffffff?text=Loading+Hero...');">
+                 <div class="hero-overlay">
+                    <div class="hero-tag">TRENDING</div>
+                    <div class="hero-title">Loading Trending Movies...</div>
+                    <button class="btn-play-hero" onclick="openSmartLinkThen('stream')"><i class="fas fa-play"></i> WATCH NOW</button>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. PINOY MOVIES -->
+    <div id="sec-featured">
+        <div class="section-title">🇵🇭 Tagalog Dubbed<span class="see-all" onclick="openSmartLinkThen('see-all')">Watch On App ></span></div>
+        <div class="scroll-container" id="firebaseList"></div>
+    </div>
+    
+    <!-- ... (Rest of HTML Lists - No Change) ... -->
+
+    <!-- 2. TRENDING -->
+    <div id="sec-movies">
+        <div class="section-title">🔥 Trending Movies <span class="see-all" onclick="openSmartLinkThen('see-all')">Top ></span></div>
+        <div class="scroll-container" id="trendingMovies"></div>
+    </div>
+
+    <!-- 3. TAGALOG -->
+    <div class="section-title">🎥 Tagalog Movies <span class="see-all" onclick="openSmartLinkThen('see-all')">Local ></span></div>
+    <div class="scroll-container" id="tagalogMovies"></div>
+
+    <!-- 4. SERIES -->
+    <div id="sec-series">
+        <div class="section-title">📺 Popular Series <span class="see-all" onclick="openSmartLinkThen('see-all')">Shows ></span></div>
+        <div class="scroll-container" id="topSeries"></div>
+    </div>
+
+    <!-- 5. ACTION -->
+    <div class="section-title">💥 Action Packed <span class="see-all" onclick="openSmartLinkThen('see-all')">More ></span></div>
+    <div class="scroll-container" id="listAction"></div>
+
+    <!-- 6. ANIME -->
+    <div class="section-title">🏯 Anime World <span class="see-all" onclick="openSmartLinkThen('see-all')">Otaku ></span></div>
+    <div class="scroll-container" id="listAnime"></div>
+
+    <!-- 7. HORROR -->
+    <div class="section-title">👻 Horror & Thriller <span class="see-all" onclick="openSmartLinkThen('see-all')">Scary ></span></div>
+    <div class="scroll-container" id="listHorror"></div>
+
+    <!-- 8. COMEDY -->
+    <div class="section-title">😂 Comedy Hits <span class="see-all" onclick="openSmartLinkThen('see-all')">Fun ></span></div>
+    <div class="scroll-container" id="listComedy"></div>
+
+    <!-- NAV -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="navTo('top')"><i class="fas fa-home"></i> Home</div>
+        <div class="nav-item" onclick="openSmartLinkThen('nav-pinoy')"><i class="fas fa-fire"></i> Pinoy</div>
+        <div class="nav-item" onclick="openSmartLinkThen('nav-movies')"><i class="fas fa-film"></i> Movies</div>
+        <div class="nav-item" onclick="openSmartLinkThen('profile')"><i class="fas fa-user-circle"></i> Profile</div>
+    </div>
+
+    <!-- FOOTER (NEW) -->
+    <div class="footer">
+        © Developed By Roderick Almaras
+    </div>
+
+    <!-- POPUP MODAL (GAYA SA SCREENSHOT) -->
+    <div class="modal-overlay" id="premiumModal">
+        <div class="modal-box">
+            <div class="close-btn" onclick="closeModal()">×</div>
+            <div class="modal-header">STREAMIX APP</div>
+            <div class="modal-sub">The ultimate streaming experience.</div>
+            
+            <div class="features-grid">
+                <div class="feat-item"><i class="fas fa-video"></i><p>4K / 1080p</p></div>
+                <div class="feat-item"><i class="fas fa-ban"></i><p>No Ads For Vip</p></div>
+                <div class="feat-item"><i class="fas fa-download"></i><p>Download</p></div>
+                <div class="feat-item"><i class="fas fa-globe"></i><p>Tagalog Dubbed</p></div>
+            </div>
+
+            <!-- MODAL DOWNLOAD BUTTON: Diretsong Smart Link na -->
+            <button class="btn-modal-cta" onclick="openSmartLinkThen('download')">DOWNLOAD APK</button>
+        </div>
+    </div>
+
+    <!-- SCRIPTS & SMART LINK LOGIC -->
+    <script>
+        const TMDB_KEY = "2ca7867bd79df533100a376465e92a0f";
+        const FIREBASE_URL = "https://streamix-2ff8a-default-rtdb.firebaseio.com/custom_movies.json";
+        
+        const DOWNLOAD_LINK = "https://rshrt.com/Streamix"; // ETO ANG DOWNLOAD LINK MO
+        // GINAMIT ANG BAGONG SMARTLINK URL MULA SA IYO
+        const SMART_LINK_URL = "https://encasehighlight.com/bdjqaixm6j?key=8fc10b76a070d20d51c8431c3828a4d5"; 
+
+        let pendingAction = null; // Variable para i-store ang next action
+        let pendingUrl = null; // Variable para i-store ang stream URL
+        
+        // NEW: Variables para sa Hero Carousel
+        let currentSlide = 0; 
+        let heroItems = []; 
+
+        // Function para i-open ang Smart Link, then gawin ang next action
+        function openSmartLinkThen(action, url = null) {
+            
+            // 1. I-open ang Ad Site sa BAGONG TAB
+            const adWindow = window.open(SMART_LINK_URL, '_blank');
+            
+            // 2. I-focus ang CURRENT TAB (Ang Ad Site ay magiging Pop-Under)
+            if (adWindow) {
+                adWindow.blur(); 
+                window.focus(); 
+            }
+            
+            // 3. AGAD na i-execute ang action (Stream/Download/Nav)
+            // Gamitin ang 50ms delay para siguradong na-trigger ang ad bago mag-execute ng action
+            setTimeout(() => {
+                switch (action) {
+                    case 'stream':
+                        if (url) window.open(url, "_self"); // Stream sa current tab
+                        break;
+                    case 'download':
+                        window.open(DOWNLOAD_LINK, "_self"); // Download sa current tab
+                        break;
+                    case 'nav-pinoy':
+                        navTo('sec-featured');
+                        break;
+                    case 'nav-movies':
+                        navTo('sec-movies');
+                        break;
+                    case 'profile':
+                        openModal();
+                        break;
+                    case 'see-all':
+                        navTo(document.querySelector('.section-title').parentNode.id);
+                        break;
+                    default:
+                        break;
+                }
+            }, 50); // 50ms delay
+        }
+
+
+        // NEW FUNCTION: Para gumawa ng individual slide element
+        function createHeroSlide(item) {
+            const slide = document.createElement("div");
+            slide.className = "hero-slide";
+            const imageUrl = `https://image.tmdb.org/t/p/original${item.backdrop_path}`;
+            slide.style.backgroundImage = `url('${imageUrl}')`;
+            
+            // Kunin ang streaming URL (Logic mula sa createCard)
+            const type = item.media_type === 'tv' ? 'tv' : 'movie';
+            const streamUrl = (type === 'movie' ? `https://vidsrc.to/embed/movie/${item.id}` : `https://vidsrc.to/embed/tv/${item.id}/1/1`);
+
+            slide.innerHTML = `
+                <div class="hero-overlay">
+                    <div class="hero-tag">TRENDING</div>
+                    <div class="hero-title">${item.title || item.name || 'Loading...'}</div>
+                    <!-- Pinasok ang ${streamUrl} sa openSmartLinkThen -->
+                    <button class="btn-play-hero" onclick="openSmartLinkThen('stream', '${streamUrl}')"><i class="fas fa-play"></i> WATCH NOW</button>
+                </div>
+            `;
+            return slide;
+        }
+
+        // NEW FUNCTION: Para simulan ang auto-scroll
+        function startAutoScroll() {
+            const slidesContainer = document.getElementById('heroBannerSlides');
+            const totalSlides = heroItems.length;
+            
+            if (totalSlides < 2) return; // Walang i-scroll kung isa lang
+
+            // Interval: Magpapalit ng slide every 5 seconds
+            setInterval(() => {
+                currentSlide++;
+                if (currentSlide >= totalSlides) {
+                    currentSlide = 0; // Bumalik sa first slide pag naubos
+                }
+                
+                // I-apply ang transform para mag-slide
+                slidesContainer.style.transform = `translateX(-${currentSlide * 100}%)`;
+            }, 5000); // 5000ms = 5 seconds
+        }
+
+        // MODIFIED: fetchLayers para gumawa ng maraming slides at i-auto-scroll
+        async function fetchLayers() {
+            // Gumamit ng /all/day para sa mas maraming mapagpipilian sa hero banner
+            const trending = await (await fetch(`https://api.themoviedb.org/3/trending/all/day?api_key=${TMDB_KEY}`)).json(); 
+            const heroBannerSlides = document.getElementById("heroBannerSlides");
+            
+            if(trending.results.length > 0) {
+                // Kuhanin ang top 5 para sa hero banner
+                heroItems = trending.results.filter(item => item.backdrop_path).slice(0, 5);
+                heroBannerSlides.innerHTML = ""; // Clear placeholder
+                
+                heroItems.forEach(item => {
+                    heroBannerSlides.appendChild(createHeroSlide(item));
+                });
+                
+                startAutoScroll(); // Simulan ang auto-scroll
+                setupBackground(trending.results); // Keep existing background logic
+            }
+            // ... (Rest of fillLayer calls - No Change) ...
+            fillLayer(`https://api.themoviedb.org/3/trending/movie/week?api_key=${TMDB_KEY}`, "trendingMovies", "movie");
+            fillLayer(`https://api.themoviedb.org/3/discover/movie?api_key=${TMDB_KEY}&with_original_language=tl`, "tagalogMovies", "movie");
+            fillLayer(`https://api.themoviedb.org/3/trending/tv/week?api_key=${TMDB_KEY}`, "topSeries", "tv");
+            fillLayer(`https://api.themoviedb.org/3/discover/movie?api_key=${TMDB_KEY}&with_genres=28`, "listAction", "movie");
+            fillLayer(`https://api.themoviedb.org/3/discover/tv?api_key=${TMDB_KEY}&with_genres=16&with_original_language=ja`, "listAnime", "tv");
+            fillLayer(`https://api.themoviedb.org/3/discover/movie?api_key=${TMDB_KEY}&with_genres=27`, "listHorror", "movie");
+            fillLayer(`https://api.themoviedb.org/3/discover/movie?api_key=${TMDB_KEY}&with_genres=35`, "listComedy", "movie");
+            fillLayer(`https://api.themoviedb.org/3/discover/movie?api_key=${TMDB_KEY}&with_genres=10749`, "listRomance", "movie");
+        }
+
+
+        // --- UTILITY FUNCTIONS (No Change) ---
+
+        async function fetchFirebase() {
+            try {
+                const res = await fetch(FIREBASE_URL);
+                const data = await res.json();
+                const container = document.getElementById("firebaseList");
+                container.innerHTML = "";
+                for (let key in data) {
+                    let m = data[key];
+                    // Para sa Firebase, ang linkOrId ay ang streamLink
+                    createCard(container, m.title, m.image, m.streamLink, true, m.isVip, "movie");
+                }
+            } catch (e) {}
+        }
+
+        async function fillLayer(url, containerId, type) {
+            const res = await fetch(url);
+            const data = await res.json();
+            const container = document.getElementById(containerId);
+            container.innerHTML = "";
+            data.results.forEach(m => {
+                if(m.poster_path) createCard(container, m.title || m.name, `https://image.tmdb.org/t/p/w300${m.poster_path}`, m.id, false, false, type);
+            });
+        }
+
+        function createCard(container, title, img, linkOrId, isCustom, isVip, type) {
+            let div = document.createElement("div");
+            div.className = "movie-card";
+            
+            let badge = '';
+            if (isVip) {
+                badge = `<div class="vip-badge">VIP</div>`;
+            } else if (isCustom) {
+                badge = `<div class="hot-badge">HOT</div>`;
+            } else {
+                badge = `<div class="hd-badge">HD</div>`;
+            }
+
+            div.innerHTML = `${badge}<img src="${img}" class="poster" onerror="this.src='https://via.placeholder.com/150'"><div class="movie-title">${title}</div>`;
+            
+            div.onclick = () => {
+                let url = '';
+                if (isVip || !linkOrId) {
+                    // Kung VIP o walang link, mag-open lang ng download link
+                    openSmartLinkThen('download');
+                    return;
+                }
+                
+                // Kunin ang streaming URL
+                url = isCustom ? linkOrId : (type === 'movie' ? `https://vidsrc.to/embed/movie/${linkOrId}` : `https://vidsrc.to/embed/tv/${linkOrId}/1/1`);
+
+                // OPEN SMART LINK, THEN STREAM
+                openSmartLinkThen('stream', url);
+            };
+            container.appendChild(div);
+        }
+
+        function setupBackground(items) {
+            const posters = items.map(m => `https://image.tmdb.org/t/p/w300${m.poster_path}`);
+            const container = document.getElementById("bgContainer");
+            container.innerHTML = '';
+            for(let i=0; i<3; i++) {
+                let col = document.createElement("div");
+                col.className = "bg-column " + (i % 2 === 0 ? "col-up" : "col-down");
+                // I-loop ang posters nang dalawang beses para tuloy-tuloy ang animation
+                [...posters, ...posters].forEach(url => { 
+                    let img = document.createElement("img"); 
+                    img.src = url; 
+                    img.className = "bg-poster"; 
+                    col.appendChild(img); 
+                });
+                container.appendChild(col);
+            }
+        }
+
+        function initParticles() {
+            const canvas = document.getElementById("particles");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            const particles = [];
+            class P {
+                constructor() { this.x = Math.random()*canvas.width; this.y = Math.random()*canvas.height; this.s = Math.random()*2; this.vy = Math.random()+0.5; }
+                update() { this.y += this.vy; if(this.y>canvas.height) this.y=0; }
+                draw() { ctx.fillStyle='rgba(0, 230, 118, 0.5)'; ctx.beginPath(); ctx.arc(this.x, this.y, this.s, 0, Math.PI*2); ctx.fill(); }
+            }
+            for(let i=0; i<30; i++) particles.push(new P());
+            function animate() { ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p=>{p.update();p.draw()}); requestAnimationFrame(animate); }
+            animate();
+        }
+
+        function navTo(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        function openModal() { document.getElementById("premiumModal").style.display = "flex"; }
+        function closeModal() { document.getElementById("premiumModal").style.display = "none"; }
+
+        window.onload = () => {
+            fetchFirebase(); fetchLayers(); initParticles();
+            // I-set ang 3 sec delay bago lumabas ang modal
+            setTimeout(openModal, 3000);
+        };
+
+        // ANTI-DEBUGGER
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.onkeydown = function(e) { if(e.keyCode == 123) return false; }
+        setInterval(function() { var start = performance.now(); debugger; if (performance.now() - start > 100) { window.location.href = "https://google.com"; } }, 100);
+    </script>
+    
+    <!-- ETO PO ANG BAGO MONG AD SCRIPT (SOCIAL BAR CODE) -->
+    <script type="text/javascript" src="//encasehighlight.com/fc/08/65/fc086515f18deaf71be787e5c5a45dce.js"></script>
+</body>
+</html>
